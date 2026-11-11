@@ -23,7 +23,14 @@ def validate():
     keys = []
     for language in ("en_us", "ru_ru"):
         keys.append(set(json.loads((PACK / f"assets/modpack_guide/lang/{language}.json").read_text(encoding="utf-8"))))
-    assert keys[0] == keys[1] == {"modpack_guide.book"}
+    required = {
+        "modpack_guide.book", "modpack_guide.opened_page", "modpack_guide.opened_section",
+        "modpack_guide.no_page", "modpack_guide.unknown_item", "modpack_guide.no_guideme",
+        "modpack_guide.no_emi", "modpack_guide.no_stack", "modpack_guide.no_recipes",
+        "modpack_guide.recipes_for", "modpack_guide.open_guide",
+        "key.modpack_guide.open_guide", "key.category.modpack_guide_controls",
+    }
+    assert keys[0] == keys[1] and required <= keys[0], "lang parity and command/keybind keys"
     count = 0
     for page in BOOK.rglob("*.md"):
         assert re.fullmatch(r"[a-z0-9_./-]+", page.relative_to(BOOK).as_posix())
@@ -31,10 +38,18 @@ def validate():
         assert "\ufffd" not in content, f"replacement character in {page}"
         segments = content.split("---", 2)
         assert len(segments) == 3 and not segments[0].strip(), page
-        navigation = yaml.safe_load(segments[1])["navigation"]
+        frontmatter = yaml.safe_load(segments[1])
+        navigation = frontmatter["navigation"]
         assert navigation["title"] and isinstance(navigation["position"], int)
         if "parent" in navigation:
             assert (page.parent / navigation["parent"]).is_file(), page
+        item_ids = frontmatter.get("item_ids", [])
+        if item_ids:
+            assert isinstance(item_ids, list), page
+            for item_id in item_ids:
+                assert isinstance(item_id, str) and re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", item_id), (page, item_id)
+        for command in re.findall(r'<CommandLink command="([^"]+)"', segments[2]):
+            assert command.startswith("/"), (page, command)
         for target in re.findall(r"\]\(([^)]+)\)", segments[2]):
             resolved = (page.parent / target).resolve()
             assert resolved.is_relative_to(BOOK.resolve()) and resolved.is_file(), (page, target)
@@ -42,6 +57,15 @@ def validate():
         count += 1
     for resource in PACK.rglob("*.json"):
         json.loads(resource.read_text(encoding="utf-8"))
+    # цели контекстных соответствий должны существовать в книге
+    mappings = json.loads((PACK / "assets/modpack_guide/guide_context/mappings.json").read_text(encoding="utf-8"))
+    assert mappings["default_section"] in {p.name for p in BOOK.glob("*.md")}
+    assert isinstance(mappings["rules"], list) and mappings["rules"]
+    for rule in mappings["rules"]:
+        assert ("page" in rule) ^ ("section" in rule), rule
+        assert any(k in rule for k in ("item", "block", "recipe", "machine", "namespace")), rule
+        target = rule.get("page") or rule.get("section")
+        assert (BOOK / target).is_file(), f"mapping target missing: {target}"
     return count
 
 def build():

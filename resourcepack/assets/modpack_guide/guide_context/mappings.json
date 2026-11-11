@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "default_section": "index.md",
+  "comment": "Context mappings for Modpack Guide. Format: docs/CONTEXT_MAPPING_FORMAT.md. First matching rule wins; conditions within one rule are AND-ed; values support trailing * wildcard. Exact item links may also live in page frontmatter item_ids (GuideME ItemIndex), which is checked before these rules.",
+  "rules": [
+    {
+      "note": "Farmer's Delight cooking recipes -> cooking example page",
+      "recipe": "farmersdelight:cooking/*",
+      "page": "fd_cooking.md"
+    },
+    {
+      "note": "Farmer's Delight machine categories (cooking pot, cutting board) -> cooking example page",
+      "machine": "farmersdelight:*",
+      "page": "fd_cooking.md"
+    },
+    {
+      "note": "Modern Industrialization machine recipe types -> MI machines example page",
+      "machine": "modern_industrialization:*",
+      "page": "mi_machines.md"
+    },
+    {
+      "note": "Cooking pot block -> cooking example page",
+      "block": "farmersdelight:cooking_pot",
+      "page": "fd_cooking.md"
+    },
+    {
+      "note": "Rule-based item link without frontmatter (item_ids) -> MI example page",
+      "item": "modern_industrialization:iron_hammer",
+      "page": "mi_machines.md"
+    },
+    {
+      "note": "Whole Modern Industrialization namespace -> industrial section",
+      "namespace": "modern_industrialization",
+      "section": "industrial.md"
+    },
+    {
+      "note": "AE2 namespace (both historical and current) -> storage section",
+      "namespace": ["ae2", "appliedenergistics2"],
+      "section": "storage.md"
+    },
+    {
+      "namespace": "farmersdelight",
+      "section": "colony.md"
+    },
+    {
+      "note": "Vanilla namespace -> book start",
+      "namespace": "minecraft",
+      "section": "index.md"
+    }
+  ]
+}

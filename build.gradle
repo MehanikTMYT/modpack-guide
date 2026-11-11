@@ -1,0 +1,100 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+
+group = 'com.modpackguide'
+version = '0.1.0'
+base { archivesName = 'modpack-guide' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Книга (resourcepack/) входит в JAR мода: GuideME находит guideme_guides/*.json и страницы
+// в assets/ мода, локализация сообщений команд — в assets/.../lang. pack.mcmeta остаётся
+// только у самостоятельного zip-пакета (scripts/build.py), в jar он не нужен.
+sourceSets.main.resources {
+    srcDir 'resourcepack'
+    exclude 'pack.mcmeta'
+}
+
+// port-26.1.2: перевод на moddev2 (было plain-java compileOnly jars — без запуска/QA)
+neoForge {
+    version = project.neo_version
+    mods { modpack_guide { sourceSet sourceSets.main } }
+    runs {
+        client {
+            client()
+            gameDirectory = project.file("run")
+            // Ограничиваем heap клиента: на этой машине параллельно работают другие
+            // сборки/QA, без лимита клиент убивался OOM-киллером (exit 137, 2026-11-11).
+            jvmArgument('-Xmx2048m')
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString(), '--width', '1280', '--height', '720')
+            }
+        }
+        server { server(); gameDirectory = project.file("run/server"); programArgument("--nogui") }
+    }
+}
+
+repositories {
+    mavenLocal()
+    maven { url = 'https://maven.neoforged.net/' }
+    maven { url = 'https://maven.latvian.dev/releases' }
+}
+
+// Опциональные интеграционные библиотеки: compileOnly для компиляции, runtimeOnly для dev-запуска.
+// -PnoOptional убирает их из runtime — проверка «нет необязательных модов» (крашей нет).
+// Политика флота: EMI-only (JEI/REI не подключаются), Kotlin не используется.
+dependencies {
+    compileOnly 'dev.emi:emi-neoforge:1.1.24-cdf2a46f+26.1.2' // наш форк EMI (mavenLocal)
+    compileOnly files('libs/guideme.jar')
+    compileOnly files('libs/ponder.jar')
+    compileOnly files('libs/ftb-quests.jar')
+    // port-26.1.2: FTB-набор из модпака26.1.2 (ftb-quests требует ftb-library в класспате)
+    compileOnly files('libs/ftb-library-forge.jar')
+    compileOnly files('libs/ftb-teams-forge.jar')
+    compileOnly files('libs/ftb-chunks-forge.jar')
+    compileOnly files('libs/ftb-ranks-forge.jar')
+    compileOnly files('libs/ftb-xmod-compat.jar')
+    compileOnly files('libs/catnip-neoforge.jar') // ponder требует catnip
+
+    if (!project.hasProperty('noOptional')) {
+        runtimeOnly 'dev.emi:emi-neoforge:1.1.24-cdf2a46f+26.1.2'
+        runtimeOnly files('libs/guideme.jar')
+    }
+
+    // Библиотеки старых адаптеров (Ponder/FTB Quests — вне объёма этой задачи).
+    // В runtime по умолчанию НЕ включаются: ftb-quests-26.1.2.10 несовместим с FTB-фасадом
+    // Modern Industrialization (MI ссылается на dev.ftb.mods.ftbquests.events.ClearFileCacheEvent,
+    // в доступных джарах класс живёт в api.event) — включение ftbquests роняет клиентский
+    // запуск с MI (crash 2026-11-11). -PwithAdapterLibs возвращает их в dev-рантайм.
+    if (project.hasProperty('withAdapterLibs')) {
+        runtimeOnly files('libs/ponder.jar')
+        runtimeOnly files('libs/ftb-quests.jar')
+        runtimeOnly files('libs/ftb-library-forge.jar')
+        runtimeOnly files('libs/ftb-teams-forge.jar')
+        runtimeOnly files('libs/ftb-chunks-forge.jar')
+        runtimeOnly files('libs/ftb-ranks-forge.jar')
+        runtimeOnly files('libs/ftb-xmod-compat.jar')
+        runtimeOnly files('libs/catnip-neoforge.jar')
+    }
+
+    // Моды пакета для клиентского/серверного QA (только dev-рантайм, в JAR мода не входят):
+    // ./gradlew runClient/runServer -PwithPackMods
+    if (project.hasProperty('withPackMods')) {
+        runtimeOnly 'aztech:Modern-Industrialization:2.6.0-26.1.2-fleet01'
+        runtimeOnly 'org.appliedenergistics:appliedenergistics2:26.1.12-SNAPSHOT'
+        runtimeOnly files('libs/farmersdelight-1.3.3-fix7-26.1.2.jar')
+    }
+}
+
+// expand только для mods.toml: Groovy-expand ловит ${...} и в других ресурсах
+// (страницы книги, lang, png) — см. ловушку AGENTS.md №5.
+processResources {
+    inputs.property 'mod_id', project.mod_id
+    inputs.property 'mod_version', project.mod_version
+    inputs.property 'neo_version_range', project.neo_version_range
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'mod_id': project.mod_id, 'mod_version': project.mod_version, 'neo_version_range': project.neo_version_range
+    }
+}

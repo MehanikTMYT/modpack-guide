@@ -1,3 +1,15 @@
 {
-  "modpack_guide.book": "Руководство сборки"
+  "modpack_guide.book": "Руководство сборки",
+  "modpack_guide.opened_page": "Открыта страница руководства: %s",
+  "modpack_guide.opened_section": "Точной страницы для %s нет — открыт раздел: %s",
+  "modpack_guide.no_page": "Для %s пока нет страницы руководства.",
+  "modpack_guide.unknown_item": "Неизвестный предмет или блок: %s",
+  "modpack_guide.no_guideme": "GuideME не установлен.",
+  "modpack_guide.no_emi": "EMI не установлен.",
+  "modpack_guide.no_stack": "Сначала наведите курсор на предмет или рецепт.",
+  "modpack_guide.no_recipes": "У EMI нет рецептов для %s.",
+  "modpack_guide.recipes_for": "Показаны рецепты EMI для %s",
+  "modpack_guide.open_guide": "Открыть руководство",
+  "key.modpack_guide.open_guide": "Открыть руководство для предмета под курсором",
+  "key.category.modpack_guide_controls": "Руководство сборки"
 }

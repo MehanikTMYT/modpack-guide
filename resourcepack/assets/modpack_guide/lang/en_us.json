@@ -1,3 +1,15 @@
 {
-  "modpack_guide.book": "Modpack Guide"
+  "modpack_guide.book": "Modpack Guide",
+  "modpack_guide.opened_page": "Opened guide page: %s",
+  "modpack_guide.opened_section": "No exact page for %s — opened the section: %s",
+  "modpack_guide.no_page": "No guide page for %s yet.",
+  "modpack_guide.unknown_item": "Unknown item or block: %s",
+  "modpack_guide.no_guideme": "GuideME is not installed.",
+  "modpack_guide.no_emi": "EMI is not installed.",
+  "modpack_guide.no_stack": "Point at an item or recipe first.",
+  "modpack_guide.no_recipes": "EMI has no recipes for %s.",
+  "modpack_guide.recipes_for": "Showing EMI recipes for %s",
+  "modpack_guide.open_guide": "Open guide",
+  "key.modpack_guide.open_guide": "Open guide for hovered item",
+  "key.category.modpack_guide_controls": "Modpack Guide"
 }
