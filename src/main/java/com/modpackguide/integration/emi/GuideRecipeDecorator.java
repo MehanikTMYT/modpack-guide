@@ -37,9 +37,13 @@ public final class GuideRecipeDecorator implements EmiRecipeDecorator {
             GuideNavigator.Resolved resolved = GuideNavigator.resolveDetailed(ctx).orElse(null);
             if (resolved == null) {
                 // Страницы для этого рецепта нет — кнопку не добавляем.
+                LOGGER.info("EMI decorator: no page for recipe " + recipe.getId()
+                        + " (ctx=" + ctx.display() + ") — button skipped");
                 return;
             }
             widgets.add(new GuideRecipeButton(BUTTON_X, BUTTON_Y, resolved));
+            LOGGER.info("EMI decorator: button added for recipe " + recipe.getId()
+                    + " -> " + resolved.lookup().pagePath() + " at (" + BUTTON_X + "," + BUTTON_Y + ")");
         } catch (Throwable t) {
             // Декоратор не должен ломать отображение рецепта в EMI.
             LOGGER.warning("Failed to decorate recipe display: " + t);
